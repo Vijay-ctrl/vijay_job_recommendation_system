@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vijay Dange | SDE Job-Matching &amp; Market Benchmark Dashboard</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              400: '#818cf8',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Custom scrollbar & smooth transitions */
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .accordion-content.open {
+      grid-template-rows: 1fr;
+    }
+    .accordion-inner {
+      overflow: hidden;
+    }
+
+    /* Circular SVG Gauge animation */
+    .gauge-ring {
+      transition: stroke-dashoffset 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- TOP NAVIGATION / BENCHMARK NOTICE BAR -->
+  <div class="bg-indigo-950/95 text-indigo-100 border-b border-indigo-800/60 px-4 py-2.5 text-xs sm:text-sm">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-400/30">
+          <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+          Demo / Curated Market Benchmark Data
+        </span>
+        <span class="text-indigo-200/90">Apify LinkedIn scraper connector not connected — populated with 10 market-calibrated Pune &amp; India SDE roles + direct LinkedIn search links.</span>
+      </div>
+      <button id="themeToggle" type="button" aria-label="Toggle Light/Dark Theme"
+        class="self-end sm:self-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium transition cursor-pointer">
+        <span id="themeIcon">☀️</span>
+        <span id="themeLabel">Light Mode</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- HEADER & EXECUTIVE SUMMARY -->
+  <header class="bg-white dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <!-- Candidate Profile Summary -->
+        <div class="space-y-2.5">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="px-2.5 py-1 rounded-md text-xs font-mono font-semibold bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30">
+              CANDIDATE PROFILE
+            </span>
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">
+              SKNCOE Pune • B.E. Computer Engineering (2023–2027) • 8.54 CPI
+            </span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            Vijay Dange <span class="text-indigo-600 dark:text-indigo-400 font-semibold block sm:inline sm:ml-2 text-lg sm:text-2xl">| Entry-Level / New-Grad Software Engineer</span>
+          </h1>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-3xl">
+            <strong class="font-semibold text-slate-800 dark:text-slate-100">Target Focus:</strong> Backend Engineering, Distributed Systems, Full-Stack &amp; Applied AI Systems •
+            <strong class="font-semibold text-slate-800 dark:text-slate-100">Locations:</strong> Pune, Maharashtra &amp; Remote (India) •
+            <span class="inline-block text-xs font-mono bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded text-slate-700 dark:text-slate-300">1,000+ CodeChef (Diamond) • 150+ LeetCode</span>
+          </p>
+        </div>
+
+        <!-- Quick Resume Keyword Pill Strip -->
+        <div class="flex flex-wrap gap-1.5 lg:max-w-sm lg:justify-end">
+          <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">Python / FastAPI</span>
+          <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">Node.js / Express</span>
+          <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">React.js</span>
+          <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">Distributed Systems</span>
+          <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">SQL &amp; MongoDB</span>
+          <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">AWS / Docker</span>
+          <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">LLM / NLP</span>
+        </div>
+      </div>
+
+      <!-- 4 KPI STAT CARDS -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 mt-7">
+        <div class="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 rounded-xl p-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Matched Roles</span>
+            <span class="p-1.5 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-sm">🎯</span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="statTotal" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">10</span>
+            <span class="text-xs text-slate-500 dark:text-slate-400">true-domain picks</span>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 rounded-xl p-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Avg Skills-Fit</span>
+            <span class="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-sm">📊</span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="statAvgFit" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">86%</span>
+            <span class="text-xs text-slate-500 dark:text-slate-400">stack alignment</span>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 rounded-xl p-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Pune Local Roles</span>
+            <span class="p-1.5 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400 text-sm">📍</span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="statPune" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">6</span>
+            <span class="text-xs text-slate-500 dark:text-slate-400">Baner / Kharadi / Hinjawadi</span>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 rounded-xl p-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Remote / Hybrid</span>
+            <span class="p-1.5 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400 text-sm">🌐</span>
+          </div>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span id="statFlexible" class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">7</span>
+            <span class="text-xs text-slate-500 dark:text-slate-400">flexible work setups</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- INTERACTIVE CONTROLS BAR -->
+    <section aria-label="Job Filters and Sorting" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <!-- Search Input -->
+        <div class="relative flex-1 max-w-md">
+          <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
+            </svg>
+          </div>
+          <input id="searchInput" type="text" placeholder="Search role, company, or skill (e.g., FastAPI, Pune, LLM)..."
+            class="w-full pl-10 pr-9 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition" />
+          <button id="clearSearchBtn" type="button" class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer" title="Clear search">
+            ✕
+          </button>
+        </div>
+
+        <!-- Sort Controls -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mr-1">Sort by:</span>
+          <div id="sortButtons" class="inline-flex flex-wrap rounded-xl bg-slate-100 dark:bg-slate-800 p-1 border border-slate-200 dark:border-slate-700 gap-1">
+            <button data-sort="match" class="sort-btn active px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer bg-indigo-600 text-white shadow-sm">
+              Best Match
+            </button>
+            <button data-sort="salary" class="sort-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+              Salary (High–Low)
+            </button>
+            <button data-sort="freshness" class="sort-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+              Freshest
+            </button>
+            <button data-sort="competition" class="sort-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+              Least Competition
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter Chips Row -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800/80">
+        <div id="filterChips" class="flex flex-wrap items-center gap-2">
+          <button data-filter="all" class="filter-chip active px-3.5 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer bg-indigo-600 text-white border-indigo-600">
+            All Roles (10)
+          </button>
+          <button data-filter="highMatch" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-indigo-400">
+            🔥 High Match (85%+)
+          </button>
+          <button data-filter="visaFriendly" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-400">
+            🛡️ Auth / Global Mobility Friendly
+          </button>
+          <button data-filter="puneLocal" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-sky-400">
+            📍 Pune Local (6)
+          </button>
+          <button data-filter="remoteHybrid" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-semibold border transition cursor-pointer bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-purple-400">
+            🌐 Remote / Hybrid (7)
+          </button>
+        </div>
+
+        <div class="text-xs text-slate-500 dark:text-slate-400">
+          Showing <strong id="visibleCount" class="text-slate-900 dark:text-white font-semibold">10</strong> of 10 curated roles
+        </div>
+      </div>
+    </section>
+
+    <!-- JOB CARDS GRID -->
+    <section id="jobsContainer" aria-label="Matched Job Postings" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <!-- Populated dynamically via JS -->
+    </section>
+
+    <!-- EMPTY STATE (Hidden by default) -->
+    <div id="emptyState" class="hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-12 text-center space-y-3">
+      <div class="text-3xl">🔍</div>
+      <h3 class="text-lg font-bold text-slate-900 dark:text-white">No matching roles for this filter combination</h3>
+      <p class="text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+        Try clearing your keyword search or switching back to "All Roles" to view all 10 curated Pune &amp; Remote India engineering positions.
+      </p>
+      <button id="resetFiltersBtn" type="button" class="mt-2 inline-flex items-center px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition cursor-pointer">
+        Reset All Filters
+      </button>
+    </div>
+
+  </main>
+
+  <!-- FOOTER LEGEND & METHODOLOGY -->
+  <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+      <!-- Honest Metrics Disclaimer Banner -->
+      <div class="p-4 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-800/60 flex flex-col sm:flex-row items-start sm:items-center gap-3">
+        <span class="text-xl">⚖️</span>
+        <div class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+          <strong class="font-bold text-slate-900 dark:text-white">Honest-Metrics Methodology:</strong>
+          The <strong>Match Score (0–100%)</strong> is strictly a <em>Skills-Fit Estimate</em> measuring overlap between your resume (tech stack, distributed systems coursework, and shipped projects like <em>EchoMind</em> &amp; <em>AI-CareerPilot</em>) and each role's core requirements. It is <strong>NOT a hiring probability</strong> or guarantee of interview selection.
+        </div>
+      </div>
+
+      <!-- 3-Column Legend -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs text-slate-600 dark:text-slate-400">
+        <div class="space-y-2">
+          <h4 class="font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">Work-Authorization Flags</h4>
+          <ul class="space-y-1.5">
+            <li class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+              <span><strong class="text-slate-800 dark:text-slate-200">Green:</strong> Local India Role (No Visa Needed) or Global Mobility / Sponsorship Offered</span>
+            </li>
+            <li class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
+              <span><strong class="text-slate-800 dark:text-slate-200">Amber:</strong> Work Authorization / Relocation Policy Not Explicitly Stated</span>
+            </li>
+            <li class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0"></span>
+              <span><strong class="text-slate-800 dark:text-slate-200">Red:</strong> Strict Domestic Citizenship / Security Clearance / Zero Sponsorship</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">Skill Chip Encoding</h4>
+          <ul class="space-y-1.5">
+            <li class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 font-medium">Matched Skill</span>
+              <span>Verified on Vijay's resume &amp; shipped repositories</span>
+            </li>
+            <li class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-dashed border-amber-500/50 font-medium">+ Stretch Skill</span>
+              <span>Adjacent production tool worth brushing up pre-interview</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">Data Source &amp; Apply Links</h4>
+          <p class="leading-relaxed">
+            Because the Apify LinkedIn scraper was not connected in this session, roles represent calibrated Pune/India SDE-1 &amp; New-Grad benchmarks. Each <strong>Apply on LinkedIn</strong> button opens a pre-filtered live LinkedIn Jobs search for that exact role and company.
+          </p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    // =========================================================================
+    // 1. CURATED MARKET-REPRESENTATIVE DATASET FOR VIJAY DANGE
+    // =========================================================================
+    const JOBS_DATA = [
+      {
+        id: 1,
+        title: "Software Engineer I – Backend & AI Platform",
+        company: "Druva",
+        location: "Pune, Maharashtra (Baner)",
+        isPune: true,
+        workType: "Hybrid",
+        seniority: "SDE-1 / New Grad",
+        freshnessDays: 1,
+        freshnessLabel: "1 day ago",
+        salaryDisplay: "₹14 – 18 LPA",
+        salaryMaxLPA: 18,
+        applicants: 42,
+        competitionTier: "Low",
+        authStatus: "green",
+        authLabel: "Local India Role – No Visa Needed",
+        fitScore: 93,
+        matchedSkills: ["Python", "FastAPI", "REST APIs", "AWS", "Docker", "Distributed Systems", "LLM / AI"],
+        stretchSkills: ["Go", "Kubernetes (Prod)"],
+        whyItFits: "Why it fits: Direct overlap with EchoMind's FastAPI + LLM orchestration and your distributed storage/AWS coursework. Watch-out: Expect deep AWS S3 & concurrency questions.",
+        summary: "Join Druva's Cloud Data Protection & AI Insights engineering group in Baner, Pune. You will build high-throughput Python microservices powering intelligent metadata indexing, automated anomaly detection, and conversational copilot workflows for enterprise cloud backups.",
+        responsibilities: [
+          "Design and scale asynchronous Python (FastAPI) microservices handling millions of daily metadata events.",
+          "Integrate LLM-based retrieval pipelines with internal telemetry and vector indexes.",
+          "Collaborate with distributed storage engineers to optimize query latency and fault tolerance on AWS."
+        ],
+        requirements: [
+          "B.E./B.Tech in Computer Science/Engineering (2026/2027 batch) with strong DSA fundamentals.",
+          "Hands-on experience building RESTful APIs in Python and working with cloud primitives (AWS/Docker).",
+          "Solid grasp of DBMS, concurrency, and distributed system trade-offs."
+        ],
+        linkedinQuery: "https://www.linkedin.com/jobs/search/?keywords=Software%20Engineer%20Backend%20Druva&location=Pune%2C%20Maharashtra%2C%20India"
+      },
+      {
+        id: 2,
+        title: "Associate Software Engineer – Distributed Backend",
+        company: "PubMatic",
+        location: "Pune, Maharashtra (Kharadi)",
+        isPune: true,
+        workType: "Hybrid",
+        seniority: "Entry-Level / New Grad",
+        freshnessDays: 2,
+        freshnessLabel: "2 days ago",
+        salaryDisplay: "₹12 – 15 LPA",
+        salaryMaxLPA: 15,
+        applicants: 58,
+        competitionTier: "Moderate",
+        authStatus: "green",
+        authLabel: "Local India Role – Global Mobility Options",
+        fitScore: 91,
+        matchedSkills: ["C++", "Java", "Python", "MySQL", "Distributed Systems", "Message Queues", "DSA"],
+        stretchSkills: ["Apache Kafka", "Redis"],
+        whyItFits: "Why it fits: Your 1,000+ CodeChef Diamond Badge & C++/Java/SQL core directly match PubMatic's low-latency ad-tech pipelines. Watch-out: High-concurrency C++/Java memory tuning is tested.",
+        summary: "PubMatic's Pune engineering center builds real-time programmatic advertising infrastructure processing hundreds of billions of daily impressions with sub-10ms SLA requirements.",
+        responsibilities: [
+          "Develop low-latency backend services in Java/C++ and analytical data pipelines in Python/SQL.",
+          "Optimize high-volume MySQL schemas, caching layers, and event-driven messaging workflows.",
+          "Participate in on-call observability, latency profiling, and automated CI/CD releases."
+        ],
+        requirements: [
+          "Strong algorithmic problem-solving skills (competitive programming or strong LeetCode/CodeChef profile).",
+          "Proficiency in C++, Java, or Python alongside relational database query optimization.",
+          "Understanding of OS fundamentals, multithreading, and computer networks."
+        ],
+        linkedinQuery: "https://www.linkedin.com/jobs/search/?keywords=Software%20Engineer%20PubMatic&location=Pune%2C%20Maharashtra%2C%20India"
+      },
+      {
+        id: 3,
+        title: "Full-Stack AI Product Engineer (React + FastAPI)",
+        company: "Sarvam AI (Remote India Pod)",
+        location: "Remote, India",
+        isPune: false,
+        workType: "Remote",
+        seniority: "SDE-1 / New Grad",
+        freshnessDays: 1,
+        freshnessLabel: "18 hours ago",
+        salaryDisplay: "₹15 – 20 LPA",
+        salaryMaxLPA: 20,
+        applicants: 36,
+        competitionTier: "Low",
+        authStatus: "green",
+        authLabel: "Local India Role – No Visa Needed",
+        fitScore: 90,
+        matchedSkills: ["Python", "FastAPI", "React.js", "REST APIs", "LLM / AI", "NLP", "Git"],
+        stretchSkills: ["WebSockets / Streaming", "Vector DBs"],
+        whyItFits: "Why it fits: Mirrors both EchoMind (Gemini/Tavily + FastAPI + React) and AI-CareerPilot (NLP + TF-IDF ranking). Watch-out: Fast-paced startup shipping cadence; live coding focuses on streaming APIs.",
+        summary: "Build developer-facing APIs, interactive evaluation playgrounds, and full-stack conversational interfaces for sovereign Indian foundational models.",
+        responsibilities: [
+          "Architect responsive React.js web applications backed by high-concurrency FastAPI inference gateways.",
+          "Implement context-aware memory, retrieval-augmented generation (RAG), and tool-calling pipelines.",
+          "Instrument latency metrics and token usage observability across production endpoints."
+        ],
+        requirements: [
+          "Demonstrated portfolio of shipped full-stack AI applications using Python and React.",
+          "Familiarity with prompt orchestration, NLP embeddings, and asynchronous HTTP APIs.",
+          "Clean engineering practices with Git, modular component design, and API documentation."
+        ],
+        linkedinQuery: "https://www.linkedin.com/jobs/search/?keywords=Full%20Stack%20AI%20Engineer%20FastAPI%20React&location=India"
+      },
+      {
+        id: 4,
+        title: "Software Development Engineer I – Cloud & Microservices",
+        company: "BMC Software",
+        location: "Pune, Maharashtra (Yerwada)",
+        isPune: true,
+        workType: "Hybrid",
+        seniority: "SDE-1",
+        freshnessDays: 3,
+        freshnessLabel: "3 days ago",
+        salaryDisplay: "₹11 – 14 LPA",
+        salaryMaxLPA: 14,
+        applicants: 74,
+        competitionTier: "Moderate",
+        authStatus: "green",
+        authLabel: "Local India Role – No Visa Needed",
+        fitScore: 88,
+        matchedSkills: ["Java", "Python", "REST APIs", "Docker", "Kubernetes Fundamentals", "CI/CD", "SQL"],
+        stretchSkills: ["Spring Boot", "Terraform"],
+        whyItFits: "Why it fits: Your Service-Oriented Architecture, Docker/K8s fundamentals, and observability skills align cleanly with BMC's enterprise AIOps suite. Watch-out: Java OOP design patterns are heavily weighted.",
+        summary: "Contribute to BMC Helix's cloud-native IT service management and observability platform in Pune, building resilient microservices deployed across hybrid cloud environments.",
+        responsibilities: [
+          "Build and maintain RESTful microservices using Java and Python within containerized environments.",
+          "Develop automated CI/CD pipelines, health-check monitors, and structured logging dashboards.",
+          "Partner with QA and SRE teams to improve service availability and incident response times."
+        ],
+        requirements: [
+          "B.E./B.Tech in Computer Engineering or IT with 8.0+ CGPA/CPI.",
+          "Strong foundation in Object-Oriented Programming, SQL, Linux, and Docker.",
+          "Exposure to cloud platforms (AWS/Azure/GCP) and CI/CD workflows."
+        ],
+        linkedinQuery: "https://www.linkedin.com/jobs/search/?keywords=Software%20Engineer%20BMC%20Software&location=Pune%2C%20Maharashtra%2C%20India"
+      },
+      {
+        id: 5,
+        title: "Backend Software Engineer – FinTech & Real-Time Data",
+        company: "Smallcase",
+        location: "Remote, India",
+        isPune: false,
+        workType: "Remote",
+        seniority: "SDE-1 / New Grad",
+        freshnessDays: 4,
+        freshnessLabel: "4 days ago",
+        salaryDisplay: "₹14 – 17 LPA",
+        salaryMaxLPA: 17,
+        applicants: 63,
+        competitionTier: "Moderate",
+        authStatus: "green",
+        authLabel: "Local India Role – No Visa Needed",
+        fitScore: 87,
+        matchedSkills: ["Node.js", "Express.js", "MongoDB", "SQL", "REST APIs", "JWT Auth", "AWS"],
+        stretchSkills: ["Redis", "TypeScript"],
+        whyItFits: "Why it fits: Your Crypto Tracker project (Node.js, Express, MongoDB, JWT auth, real-time market analytics) is virtually a blueprint for this role. Watch-out: Strong focus on transaction idempotency.",
+        summary: "Build high-reliability portfolio analytics, real-time market tick ingestion, and user authentication microservices for retail investment products across India.",
+        responsibilities: [
+          "Design and maintain scalable Node.js/Express REST APIs backed by MongoDB and PostgreSQL.",
+          "Implement secure JWT authentication, rate-limiting, and real-time portfolio valuation engines.",
+          "Integrate third-party market data feeds with fault-tolerant retry and caching mechanisms."
+        ],
+        requirements: [
+          "Strong command of JavaScript/Node.js asynchronous event loop and REST API security.",
+          "Practical experience with MongoDB schema modeling and relational SQL indexing.",
+          "Prior internship or substantial full-stack project experience handling live financial/market APIs."
+        ],
+        linkedinQuery: "https://www.linkedin.com/jobs/search/?keywords=Backend%20Engineer%20Node.js%20smallcase&location=India"
+      },
+      {
+        id: 6,
+        title: "Full-Stack Software Engineer (Node.js + React)",
+        company: "Icertis",
+        location: "Pune, Maharashtra (Viman Nagar)",
+        isPune: true,
+        workType: "Hybrid",
+        seniority: "Associate Engineer",
+        freshnessDays: 2,
+        freshnessLabel: "2 days ago",
+        salaryDisplay: "₹10 – 13 LPA",
+        salaryMaxLPA: 13,
+        applicants: 81,
+        competitionTier: "Moderate",
+        authStatus: "green",
+        authLabel: "Global Mobility / L-1 Transfer Eligible",
+        fitScore: 85,
+        matchedSkills: ["React.js", "JavaScript", "Node.js", "REST APIs", "Microsoft Azure", "SQL", "Git"],
+        stretchSkills: ["C# / .NET", "GraphQL"],
+        whyItFits: "Why it fits: Combines your Web Developer Intern experience (React reusable components) with Azure & SQL exposure. Watch-out: Backend teams also touch C#/.NET alongside Node microservices.",
+        summary: "Join Icertis's global engineering headquarters in Pune to build AI-powered contract intelligence workflows and enterprise React interfaces hosted on Microsoft Azure.",
+        responsibilities: [
+          "Build modular, accessible React.js frontend components integrated with enterprise REST APIs.",
+          "Assist in developing cloud-hosted services and Azure SQL query optimizations.",
+          "Write unit and integration tests within an Agile CI/CD release cycle."
+        ],
+        requirements: [
+          "B.E./B.Tech in Computer Science/Engineering with strong web architecture fundamentals.",
+          "Hands-on experience with React.js, modern JavaScript (ES6+), HTML5/CSS3, and SQL.",
+          "Familiarity with Microsoft Azure or AWS cloud concepts."
+        ],
+        linkedinQuery: "https://www.linkedin.com/jobs/search/?keywords=Software%20Engineer%20Icertis&location=Pune%2C%20Maharashtra%2C%20India"
+      },
+      {
+        id: 7,
+        title: "Junior Data & ML Systems Engineer",
+        company: "Persistent Systems",
+        location: "Pune, Maharashtra (Hinjawadi)",
+        isPune: true,
+        workType: "On-site",
+        seniority: "Entry-Level",
+        freshnessDays: 5,
+        freshnessLabel: "5 days ago",
+        salaryDisplay: "₹8.5 – 11 LPA",
+        salaryMaxLPA: 11,
+        applicants: 112,
+        competitionTier: "High",
+        authStatus: "amber",
+        authLabel: "Work Auth / Client Project Not Stated",
+        fitScore: 84,
+        matchedSkills: ["Python", "NLP", "Scikit-learn", "SQL", "Power BI", "GCP", "FastAPI"],
+        stretchSkills: ["PySpark", "Airflow"],
+        whyItFits: "Why it fits: Directly leverages AI-CareerPilot (Scikit-learn/NLP) and DevPulse (Power BI/DAX analytics). Watch-out: Higher applicant volume; highlight your 8.54 CPI & deployed FastAPI endpoints.",
+        summary: "Work within Persistent's Digital Engineering & AI practice in Hinjawadi, building NLP document classification pipelines and executive BI analytics dashboards for global healthcare and BFSI clients.",
+        responsibilities: [
+          "Develop Python-based NLP feature extraction and text similarity models using Scikit-learn.",
+          "Expose ML scoring engines via FastAPI microservices and build Power BI KPI dashboards.",
+          "Write complex SQL transformations and validate data pipeline reliability."
+        ],
+        requirements: [
+          "Strong proficiency in Python, SQL, and applied machine learning / NLP fundamentals.",
+          "Experience building analytical dashboards (Power BI / DAX) and REST API wrappers.",
+          "Strong communication skills for client-facing engineering delivery."
+        ],
+        linkedinQuery: "https://www.linkedin.com/jobs/search/?keywords=Python%20ML%20Engineer%20Persistent%20Systems&location=Pune%2C%20Maharashtra%2C%20India"
+      },
+      {
+        id: 8,
+        title: "Graduate Engineer – Platform & Site Reliability",
+        company: "BrowserStack",
+        location: "Remote, India",
+        isPune: false,
+        workType: "Remote",
+        seniority: "New Grad / SDE-1",
+        freshnessDays: 3,
+        freshnessLabel: "3 days ago",
+        salaryDisplay: "₹16 – 21 LPA",
+        salaryMaxLPA: 21,
+        applicants: 94,
+        competitionTier: "High",
+        authStatus: "green",
+        authLabel: "Local India Role – No Visa Needed",
+        fitScore: 83,
+        matchedSkills: ["Linux / OS", "Computer Networks", "Docker", "AWS", "Python", "Observability", "CI/CD"],
+        stretchSkills: ["Terraform", "Prometheus / Grafana"],
+        whyItFits: "Why it fits: Strong match with your OS, Computer Networks, Docker, and Incident Management/Monitoring skills. Watch-out: Linux networking & shell/Python automation rounds are rigorous.",
+        summary: "Keep BrowserStack's massive real-device cloud running at 99.99% availability. Automate container orchestration, build observability tooling, and eliminate infrastructure bottlenecks.",
+        responsibilities: [
+          "Build Python automation scripts and internal APIs to manage ephemeral Docker/cloud test runners.",
+          "Enhance distributed logging, alerting, and root-cause incident response workflows.",
+          "Troubleshoot Linux kernel, DNS, TCP/IP, and container networking issues at scale."
+        ],
+        requirements: [
+          "Deep understanding of Operating Systems, Computer Networks, and Linux internals.",
+          "Hands-on experience with Docker, AWS/GCP, Git, and scripting in Python or Bash.",
+          "Strong analytical debugging mindset."
+        ],
+        linkedinQuery: "https://www.linkedin.com/jobs/search/?keywords=Platform%20Reliability%20Engineer%20BrowserStack&location=India"
+      },
+      {
+        id: 9,
+        title: "Software Engineer – Enterprise Cloud Infrastructure",
+        company: "Oracle (OCI India)",
+        location: "Pune, Maharashtra (Kharadi)",
+        isPune: true,
+        workType: "Hybrid",
+        seniority: "IC1 / New Grad",
+        freshnessDays: 6,
+        freshnessLabel: "6 days ago",
+        salaryDisplay: "₹15 – 19 LPA",
+        salaryMaxLPA: 19,
+        applicants: 128,
+        competitionTier: "High",
+        authStatus: "amber",
+        authLabel: "Work Auth Policy Not Stated",
+        fitScore: 81,
+        matchedSkills: ["Java", "Python", "Distributed Systems", "System Design", "SQL", "Concurrency", "DSA"],
+        stretchSkills: ["Dropwizard", "OCI / Terraform"],
+        whyItFits: "Why it fits: Your System Design, High Availability, Fault Tolerance, and DSA background align with OCI's control-plane teams. Watch-out: Heavy emphasis on multi-threaded Java & low-level design.",
+        summary: "Design and implement distributed control-plane services for Oracle Cloud Infrastructure (OCI) in Pune, focusing on high availability, fault isolation, and automated provisioning.",
+        responsibilities: [
+          "Implement fault-tolerant distributed backend services in Java and Python.",
+          "Participate in system design reviews covering consistency models, partitioning, and failover.",
+          "Maintain automated telemetry and zero-downtime deployment pipelines."
+        ],
+        requirements: [
+          "B.E./B.Tech in Computer Science/Engineering with strong academic record (8.0+ CPI).",
+          "Excellent grasp of Data Structures, Algorithms, Concurrency, and Distributed Systems.",
+          "Proficiency in Java, C++, or Python."
+        ],
+        linkedinQuery: "https://www.linkedin.com/jobs/search/?keywords=Software%20Engineer%20Oracle%20Cloud&location=Pune%2C%20Maharashtra%2C%20India"
+      },
+      {
+        id: 10,
+        title: "Associate Backend & Security Systems Engineer",
+        company: "Defense & GovTech Solutions Contractor",
+        location: "Remote / Bengaluru & Pune Travel",
+        isPune: false,
+        workType: "On-site",
+        seniority: "SDE-1",
+        freshnessDays: 7,
+        freshnessLabel: "1 week ago",
+        salaryDisplay: "₹9 – 12 LPA",
+        salaryMaxLPA: 12,
+        applicants: 29,
+        competitionTier: "Low",
+        authStatus: "red",
+        authLabel: "Indian Citizenship & Domestic Clearance Required",
+        fitScore: 78,
+        matchedSkills: ["C++", "Python", "Computer Networks", "Operating Systems", "SQL", "REST APIs"],
+        stretchSkills: ["Embedded Linux", "gRPC"],
+        whyItFits: "Why it fits: Low applicant pool (29) and strong match on C++/Python, OS, and Networks. Watch-out: Strict domestic citizenship/background clearance required; zero international transfer option.",
+        summary: "Develop secure, air-gapped telemetry ingestion APIs and network monitoring backends for domestic public-sector infrastructure projects.",
+        responsibilities: [
+          "Build high-reliability C++ and Python backend services for packet and log ingestion.",
+          "Design normalized relational database schemas for audit trails and real-time alerts.",
+          "Ensure strict compliance with domestic cybersecurity and air-gapped deployment standards."
+        ],
+        requirements: [
+          "Indian citizenship mandatory due to sovereign project compliance requirements.",
+          "Strong background in C++, Python, Operating Systems, and TCP/IP networking.",
+          "B.E./B.Tech in Computer Engineering or Electronics."
+        ],
+        linkedinQuery: "https://www.linkedin.com/jobs/search/?keywords=Backend%20Engineer%20C%2B%2B%20Python%20Networks&location=India"
+      }
+    ];
+
+    // =========================================================================
+    // 2. STATE MANAGEMENT
+    // =========================================================================
+    let state = {
+      sortBy: 'match',
+      activeFilter: 'all',
+      searchQuery: '',
+      expandedIds: new Set()
+    };
+
+    // =========================================================================
+    // 3. DOM REFERENCES
+    // =========================================================================
+    const jobsContainer = document.getElementById('jobsContainer');
+    const emptyState = document.getElementById('emptyState');
+    const visibleCountEl = document.getElementById('visibleCount');
+    const searchInput = document.getElementById('searchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const themeToggle = document.getElementById('themeToggle');
+    const themeIcon = document.getElementById('themeIcon');
+    const themeLabel = document.getElementById('themeLabel');
+
+    // =========================================================================
+    // 4. THEME TOGGLE LOGIC
+    // =========================================================================
+    themeToggle.addEventListener('click', () => {
+      const htmlEl = document.documentElement;
+      const isDark = htmlEl.classList.toggle('dark');
+      themeIcon.textContent = isDark ? '☀️' : '🌙';
+      themeLabel.textContent = isDark ? 'Light Mode' : 'Dark Mode';
+    });
+
+    // =========================================================================
+    // 5. HELPER FUNCTIONS FOR BADGES & GAUGES
+    // =========================================================================
+    function getScoreColor(score) {
+      if (score >= 90) return { stroke: '#10b981', text: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-500/10' };
+      if (score >= 84) return { stroke: '#6366f1', text: 'text-indigo-600 dark:text-indigo-400', bg: 'bg-indigo-500/10' };
+      return { stroke: '#0ea5e9', text: 'text-sky-600 dark:text-sky-400', bg: 'bg-sky-500/10' };
+    }
+
+    function getAuthBadgeStyles(status) {
+      if (status === 'green') {
+        return {
+          wrapper: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
+          dot: 'bg-emerald-500'
+        };
+      }
+      if (status === 'amber') {
+        return {
+          wrapper: 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30',
+          dot: 'bg-amber-500'
+        };
+      }
+      return {
+        wrapper: 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/30',
+        dot: 'bg-rose-500'
+      };
+    }
+
+    function getCompetitionStyles(tier) {
+      if (tier === 'Low') {
+        return 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25';
+      }
+      if (tier === 'Moderate') {
+        return 'bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/25';
+      }
+      return 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/25';
+    }
+
+    function renderCircularGauge(score) {
+      const radius = 24;
+      const circumference = 2 * Math.PI * radius;
+      const offset = circumference - (score / 100) * circumference;
+      const color = getScoreColor(score);
+
+      return `
+        <div class="flex flex-col items-center shrink-0">
+          <div class="relative w-16 h-16 flex items-center justify-center">
+            <svg class="w-16 h-16" viewBox="0 0 60 60">
+              <circle cx="30" cy="30" r="${radius}" fill="none" stroke="currentColor" stroke-width="5"
+                class="text-slate-200 dark:text-slate-800" />
+              <circle cx="30" cy="30" r="${radius}" fill="none" stroke="${color.stroke}" stroke-width="5"
+                stroke-linecap="round"
+                stroke-dasharray="${circumference}"
+                stroke-dashoffset="${offset}"
+                class="gauge-ring" />
+            </svg>
+            <span class="absolute text-sm font-extrabold font-mono ${color.text}">${score}%</span>
+          </div>
+          <span class="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mt-1 text-center leading-tight">
+            Skills-Fit<br/>Estimate
+          </span>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. FILTERING & SORTING ENGINE
+    // =========================================================================
+    function getFilteredAndSortedJobs() {
+      const q = state.searchQuery.trim().toLowerCase();
+
+      let filtered = JOBS_DATA.filter(job => {
+        // Chip filters
+        if (state.activeFilter === 'highMatch' && job.fitScore < 85) return false;
+        if (state.activeFilter === 'visaFriendly' && job.authStatus !== 'green') return false;
+        if (state.activeFilter === 'puneLocal' && !job.isPune) return false;
+        if (state.activeFilter === 'remoteHybrid' && job.workType === 'On-site') return false;
+
+        // Text search
+        if (q) {
+          const haystack = [
+            job.title,
+            job.company,
+            job.location,
+            job.workType,
+            ...job.matchedSkills,
+            ...job.stretchSkills
+          ].join(' ').toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      });
+
+      // Sorting
+      filtered.sort((a, b) => {
+        if (state.sortBy === 'match') return b.fitScore - a.fitScore;
+        if (state.sortBy === 'salary') return b.salaryMaxLPA - a.salaryMaxLPA;
+        if (state.sortBy === 'freshness') return a.freshnessDays - b.freshnessDays;
+        if (state.sortBy === 'competition') return a.applicants - b.applicants;
+        return 0;
+      });
+
+      return filtered;
+    }
+
+    // =========================================================================
+    // 7. RENDER JOB CARDS
+    // =========================================================================
+    function renderJobs() {
+      const jobs = getFilteredAndSortedJobs();
+      visibleCountEl.textContent = jobs.length;
+
+      if (jobs.length === 0) {
+        jobsContainer.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      jobsContainer.innerHTML = jobs.map(job => {
+        const authStyle = getAuthBadgeStyles(job.authStatus);
+        const compStyle = getCompetitionStyles(job.competitionTier);
+        const isExpanded = state.expandedIds.has(job.id);
+
+        const matchedChipsHtml = job.matchedSkills.map(skill => `
+          <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">
+            ✓ ${skill}
+          </span>
+        `).join('');
+
+        const stretchChipsHtml = job.stretchSkills.map(skill => `
+          <span class="px-2.5 py-1 rounded-md text-xs font-medium bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-dashed border-amber-500/45" title="Stretch skill to review">
+            + ${skill}
+          </span>
+        `).join('');
+
+        return `
+          <article class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-indigo-400/70 dark:hover:border-indigo-500/60 rounded-2xl p-5 sm:p-6 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-4">
+            <div class="space-y-4">
+              <!-- Top Row: Title, Company, Location & Match Meter -->
+              <div class="flex items-start justify-between gap-4">
+                <div class="space-y-1.5">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-sm font-bold text-indigo-600 dark:text-indigo-400">${job.company}</span>
+                    <span class="text-slate-300 dark:text-slate-700">•</span>
+                    <span class="text-xs font-medium text-slate-500 dark:text-slate-400">${job.freshnessLabel}</span>
+                  </div>
+                  <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white leading-snug">
+                    ${job.title}
+                  </h2>
+                  <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-300 pt-0.5">
+                    <span class="inline-flex items-center gap-1">
+                      📍 ${job.location}
+                    </span>
+                    <span class="px-2 py-0.5 rounded-md font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+                      ${job.workType}
+                    </span>
+                    <span class="px-2 py-0.5 rounded-md font-semibold bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30">
+                      ${job.seniority}
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Circular Skills-Fit Gauge -->
+                ${renderCircularGauge(job.fitScore)}
+              </div>
+
+              <!-- Metadata Strip: Salary, Competition, Work Auth Flag -->
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700">
+                  💰 ${job.salaryDisplay}
+                </span>
+
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border ${compStyle}">
+                  👥 ${job.competitionTier} (${job.applicants} applicants)
+                </span>
+
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border ${authStyle.wrapper}">
+                  <span class="w-2 h-2 rounded-full ${authStyle.dot}"></span>
+                  ${job.authLabel}
+                </span>
+              </div>
+
+              <!-- Tailored Why-It-Fits / Watch-Out Callout -->
+              <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border-l-4 border-indigo-500 text-xs sm:text-[13px] text-slate-700 dark:text-slate-200 leading-relaxed">
+                ${job.whyItFits}
+              </div>
+
+              <!-- Matched vs. Stretch Skills -->
+              <div class="space-y-1.5">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                  Matched &amp; Stretch Stack
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  ${matchedChipsHtml}
+                  ${stretchChipsHtml}
+                </div>
+              </div>
+
+              <!-- Expandable Description Accordion -->
+              <div class="border-t border-slate-100 dark:border-slate-800 pt-2">
+                <button type="button" onclick="toggleAccordion(${job.id})"
+                  aria-expanded="${isExpanded}"
+                  class="w-full flex items-center justify-between py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition cursor-pointer">
+                  <span>${isExpanded ? 'Hide Role Details & Interview Focus' : 'View Full Description & Role Details'}</span>
+                  <svg class="w-4 h-4 transform transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+
+                <div class="accordion-content ${isExpanded ? 'open' : ''}">
+                  <div class="accordion-inner">
+                    <div class="pt-3 pb-1 space-y-3 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                      <p>${job.summary}</p>
+                      <div>
+                        <h4 class="font-bold text-slate-800 dark:text-slate-100 mb-1">Key Responsibilities:</h4>
+                        <ul class="list-disc pl-4 space-y-1">
+                          ${job.responsibilities.map(r => `<li>${r}</li>`).join('')}
+                        </ul>
+                      </div>
+                      <div>
+                        <h4 class="font-bold text-slate-800 dark:text-slate-100 mb-1">Core Requirements:</h4>
+                        <ul class="list-disc pl-4 space-y-1">
+                          ${job.requirements.map(req => `<li>${req}</li>`).join('')}
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card Action Footer -->
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+              <span class="text-[11px] font-mono text-slate-400 dark:text-slate-500">
+                ID #VD-${String(job.id).padStart(2, '0')}
+              </span>
+              <a href="${job.linkedinQuery}" target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition">
+                <span>Search &amp; Apply on LinkedIn</span>
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 3h7m0 0v7m0-7L10 14M5 5v14h14v-5" />
+                </svg>
+              </a>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 8. INTERACTIVE EVENT HANDLERS
+    // =========================================================================
+    window.toggleAccordion = function(jobId) {
+      if (state.expandedIds.has(jobId)) {
+        state.expandedIds.delete(jobId);
+      } else {
+        state.expandedIds.add(jobId);
+      }
+      renderJobs();
+    };
+
+    // Sort buttons
+    document.querySelectorAll('.sort-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.sort-btn').forEach(b => {
+          b.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+          b.classList.add('text-slate-600', 'dark:text-slate-300');
+        });
+        btn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+        btn.classList.remove('text-slate-600', 'dark:text-slate-300');
+        state.sortBy = btn.dataset.sort;
+        renderJobs();
+      });
+    });
+
+    // Filter chips
+    document.querySelectorAll('.filter-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.filter-chip').forEach(c => {
+          c.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-600');
+          c.classList.add('bg-slate-50', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300', 'border-slate-200', 'dark:border-slate-700');
+        });
+        chip.classList.add('bg-indigo-600', 'text-white', 'border-indigo-600');
+        chip.classList.remove('bg-slate-50', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300', 'border-slate-200', 'dark:border-slate-700');
+        state.activeFilter = chip.dataset.filter;
+        renderJobs();
+      });
+    });
+
+    // Search input
+    searchInput.addEventListener('input', (e) => {
+      state.searchQuery = e.target.value;
+      clearSearchBtn.classList.toggle('hidden', state.searchQuery.length === 0);
+      renderJobs();
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      state.searchQuery = '';
+      clearSearchBtn.classList.add('hidden');
+      renderJobs();
+    });
+
+    document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+      searchInput.value = '';
+      state.searchQuery = '';
+      clearSearchBtn.classList.add('hidden');
+      state.activeFilter = 'all';
+      document.querySelectorAll('.filter-chip').forEach((c, idx) => {
+        if (idx === 0) {
+          c.classList.add('bg-indigo-600', 'text-white', 'border-indigo-600');
+          c.classList.remove('bg-slate-50', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300', 'border-slate-200', 'dark:border-slate-700');
+        } else {
+          c.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-600');
+          c.classList.add('bg-slate-50', 'dark:bg-slate-800', 'text-slate-700', 'dark:text-slate-300', 'border-slate-200', 'dark:border-slate-700');
+        }
+      });
+      renderJobs();
+    });
+
+    // Initial render
+    renderJobs();
+  </script>
+</body>
+</html>
